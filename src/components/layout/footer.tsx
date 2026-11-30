@@ -3,7 +3,7 @@ import Image from "next/image";
 import Mail from "lucide-react/dist/esm/icons/mail";
 import Phone from "lucide-react/dist/esm/icons/phone";
 import MapPin from "lucide-react/dist/esm/icons/map-pin";
-import { SITE_NAME, CONTACT, NAV_LINKS } from "@/lib/constants";
+import { SITE_NAME, CONTACT } from "@/lib/constants";
 
 const SERVICE_LINKS = [
   { label: "DGPS Survey", href: "/services" },
@@ -11,6 +11,14 @@ const SERVICE_LINKS = [
   { label: "LiDAR Survey", href: "/services" },
   { label: "Topographic Survey", href: "/services" },
   { label: "GIS Mapping", href: "/services" },
+];
+
+const QUICK_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "Our Work", href: "/our-work" },
+  { label: "Achievements", href: "/achievements" },
+  { label: "Contact", href: "/contact" },
 ];
 
 
@@ -55,8 +63,8 @@ export function Footer() {
               Navigation
             </h3>
             <ul className="space-y-3">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
+              {QUICK_LINKS.map((link) => (
+                <li key={link.href + link.label}>
                   <Link
                     href={link.href}
                     className="text-sm text-brand-concrete transition-colors hover:text-white"

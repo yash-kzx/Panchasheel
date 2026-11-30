@@ -14,6 +14,7 @@ export function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -54,15 +55,30 @@ export function Navbar() {
   };
 
   /**
-   * Close the mobile menu first, then defer the anchor scroll to the next
-   * animation frame so the overlay is fully unmounted (and body overflow
-   * restored) before the page begins scrolling.
+   * Close the mobile menu first, then:
+   *  – For hash-only links: defer the anchor scroll to the next animation
+   *    frame so the overlay is fully unmounted before the page scrolls.
+   *  – For page-level routes (/achievements, /services, …): let Next.js
+   *    router handle navigation normally — only close the menu.
    */
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!mobileOpen) return; // desktop — do nothing special
+
+    const isPageRoute = !href.startsWith("#") && !href.startsWith("/#");
+
+    if (isPageRoute) {
+      // Close menu; allow the Link's default navigation to proceed
+      setMobileOpen(false);
+      if (window.history.state?.menuOpen) {
+        // Pop the dummy menu state so the router's push lands cleanly
+        window.history.back();
+      }
+      return;
+    }
+
     e.preventDefault();
     setMobileOpen(false);
-    
+
     // Replace the dummy menu state with the target hash to keep history clean
     if (window.history.state?.menuOpen) {
       window.history.replaceState(null, "", href);
@@ -83,12 +99,22 @@ export function Navbar() {
   return (
     <>
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-brand-warm/97 backdrop-blur-md"
-          : "bg-transparent"
+      className={`fixed top-0 left-0 right-0 z-50 ${
+        scrolled ? "backdrop-blur-md" : ""
       }`}
-      style={scrolled ? { borderBottom: "1px solid rgba(26,36,54,0.12)", boxShadow: "0 1px 0 rgba(158,122,32,0.25)" } : {}}
+      style={{
+        backgroundColor: scrolled
+          ? "rgba(247, 245, 242, 0.97)"
+          : "rgba(247, 245, 242, 0)",
+        borderBottom: scrolled
+          ? "1px solid rgba(26, 36, 54, 0.12)"
+          : "1px solid rgba(26, 36, 54, 0)",
+        boxShadow: scrolled
+          ? "0 1px 0 rgba(158, 122, 32, 0.25)"
+          : "0 1px 0 rgba(158, 122, 32, 0)",
+        transition:
+          "background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease",
+      }}
     >
       <nav
         className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8"
@@ -163,12 +189,15 @@ export function Navbar() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className={`text-[0.8125rem] font-medium transition-colors ${
+                className={`text-[0.8125rem] font-medium ${
                   scrolled
                     ? "text-brand-steel hover:text-brand-charcoal"
                     : "text-white/75 hover:text-white"
                 }`}
-                style={{ letterSpacing: "0.01em" }}
+                style={{
+                  letterSpacing: "0.01em",
+                  transition: "color 300ms ease",
+                }}
               >
                 {link.label}
               </Link>
@@ -180,37 +209,48 @@ export function Navbar() {
         <div className="hidden lg:flex items-center gap-5">
           <a
             href={`tel:${CONTACT.phone[0].replace(/\s/g, "")}`}
-            className={`flex items-center gap-1.5 text-[0.8125rem] font-medium transition-colors ${
+            className={`flex items-center gap-1.5 text-[0.8125rem] font-medium ${
               scrolled
                 ? "text-brand-steel hover:text-brand-charcoal"
                 : "text-white/70 hover:text-white"
             }`}
-            style={{ letterSpacing: "0.01em" }}
+            style={{
+              letterSpacing: "0.01em",
+              transition: "color 300ms ease",
+            }}
           >
             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{CONTACT.phone[0]}</span>
           </a>
           <Link
             href="#contact"
-            className="navbar-cta inline-flex items-center justify-center px-5 py-2.5 text-[0.8125rem] font-semibold text-white transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
+            className="navbar-cta relative overflow-hidden inline-flex items-center justify-center px-5 py-2.5 text-[0.8125rem] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
             style={{
-              background: scrolled
-                ? "linear-gradient(135deg, #1a2436 0%, #344455 100%)"
-                : "linear-gradient(135deg, #9e7a20 0%, #7a5e18 100%)",
+              background: "linear-gradient(135deg, #9e7a20 0%, #7a5e18 100%)",
               letterSpacing: "0.02em",
               boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
             }}
           >
-            Request Quote
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: "linear-gradient(135deg, #1a2436 0%, #344455 100%)",
+                opacity: scrolled ? 1 : 0,
+                transition: "opacity 300ms ease",
+              }}
+            />
+            <span className="relative z-10">Request Quote</span>
           </Link>
         </div>
 
         {/* Mobile menu button */}
         <button
           type="button"
-          className={`lg:hidden flex items-center justify-center h-10 w-10 rounded transition-colors ${
+          className={`lg:hidden flex items-center justify-center h-10 w-10 rounded ${
             scrolled ? "text-brand-charcoal" : "text-white"
           }`}
+          style={{ transition: "color 300ms ease" }}
           onClick={() => (mobileOpen ? closeMenu() : openMenu())}
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"

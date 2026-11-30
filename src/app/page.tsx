@@ -20,9 +20,9 @@ export default function HomePage() {
         <ByTheNumbers />
         <AboutSection />
         <FounderSection />
-        <SignatureBanner />
-        <ServicesSection />
         <IndustriesSection />
+        <ServicesSection />
+        <SignatureBanner />
         <TechnologySection />
         <CTASection />
       </main>

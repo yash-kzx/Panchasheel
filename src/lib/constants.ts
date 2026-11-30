@@ -31,8 +31,9 @@ export const NAV_LINKS = [
   { label: "About", href: "#about" },
   { label: "Services", href: "#services" },
   { label: "Industries", href: "#industries" },
-  { label: "Technology", href: "#technology" },
-  { label: "Contact", href: "#contact" },
+  { label: "Our Work", href: "/our-work" },
+  { label: "Achievements", href: "/achievements" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
 export const SERVICES = [
@@ -138,7 +139,7 @@ export const TECHNOLOGIES = [
  *
  * Unverified (sourced from design reference — update when confirmed):
  *   – 150+ PROJECTS EXECUTED
- *   – 50,000+ ACRES / KM SURVEYED
+ *   – 1,00,000+ ACRES SURVEYED
  */
 export interface StatItem {
   value: number | null;
@@ -157,9 +158,9 @@ export const STATS: readonly StatItem[] = [
       "Across infrastructure, energy, mining and development sectors.",
   },
   {
-    value: 50000,
+    value: 100000,
     suffix: "+",
-    label: "Acres / KM Surveyed",
+    label: "Acres Surveyed",
     description:
       "Large-scale & corridor projects across diverse terrains.",
   },

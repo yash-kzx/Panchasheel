@@ -16,10 +16,10 @@ export interface CountUpProps {
 }
 
 /**
- * Format a number as an integer with thousand commas (e.g. 50,000).
+ * Format a number as an integer with Indian-locale grouping commas (e.g. 1,00,000).
  */
 function formatNumber(num: number): string {
-  return new Intl.NumberFormat("en-US").format(Math.round(num));
+  return new Intl.NumberFormat("en-IN").format(Math.round(num));
 }
 
 export function CountUp({

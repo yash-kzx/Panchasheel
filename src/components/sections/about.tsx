@@ -20,12 +20,12 @@ export function AboutSection() {
           {/* LEFT — SURVEY FIELD IMAGE */}
           <div className="w-full lg:w-[54%] order-2 lg:order-1">
             <Reveal direction="up">
-              <div className="relative aspect-[16/10] lg:aspect-[4/3.2] w-full bg-brand-stone/20 overflow-hidden group">
+              <div className="relative aspect-[20/21] w-full bg-brand-stone/20 overflow-hidden group">
                 <Image
-                  src="/images/about-survey-equipment.avif"
-                  alt="Professional surveying equipment set up at an infrastructure project site"
+                  src="/images/about-field-dgps.jpg"
+                  alt="Panchasheel field survey engineers with DGPS base station, rover, and UAV drone equipment on site"
                   fill
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                  className="object-cover object-[center_45%] transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                   sizes="(max-width: 1024px) 100vw, 55vw"
                 />
                 
