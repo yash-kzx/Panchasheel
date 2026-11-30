@@ -46,8 +46,8 @@ export function AboutSection() {
                   
                   {/* Coordinate marker bottom right */}
                   <div className="absolute bottom-6 right-6 text-[0.6rem] font-mono text-brand-charcoal/60 text-right opacity-50">
-                    <p>N 23° 16' 21"</p>
-                    <p>E 77° 24' 38"</p>
+                    <p>N 23° 16′ 21″</p>
+                    <p>E 77° 24′ 38″</p>
                   </div>
                   
                   {/* Subtle Grid / Ruler left edge */}

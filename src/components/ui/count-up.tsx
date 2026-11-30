@@ -47,16 +47,7 @@ export function CountUp({
   const [isComplete, setIsComplete] = useState<boolean>(false);
 
   useEffect(() => {
-    if (isStatic || targetValue === null) return;
-
-    // Accessibility: Respect prefers-reduced-motion by displaying final value immediately
-    if (shouldReduceMotion) {
-      setDisplayValue(targetValue);
-      setIsComplete(true);
-      return;
-    }
-
-    if (!isInView) return;
+    if (isStatic || targetValue === null || shouldReduceMotion || !isInView) return;
 
     let rafId: number;
     let timerId: ReturnType<typeof setTimeout>;
@@ -105,7 +96,8 @@ export function CountUp({
   }
 
   const finalFormatted = formatNumber(targetValue!);
-  const currentFormatted = formatNumber(displayValue);
+  const currentFormatted = formatNumber(shouldReduceMotion ? targetValue! : displayValue);
+  const showSuffix = shouldReduceMotion || isComplete;
 
   return (
     <span ref={ref} className={className ? `inline-block ${className}` : "inline-block"}>
@@ -115,7 +107,7 @@ export function CountUp({
       {/* Visual animated count-up */}
       <span aria-hidden="true">
         {currentFormatted}
-        {isComplete ? suffix : ""}
+        {showSuffix ? suffix : ""}
       </span>
     </span>
   );
