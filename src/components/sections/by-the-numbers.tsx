@@ -8,19 +8,16 @@ import { STATS } from "@/lib/constants";
 /**
  * Responsive separator borders for the 4-stat grid.
  *
- * Layout:  1-col (base) → 2×2 (sm) → 4-col (lg)
+ * Layout:  2×2 cards (base & sm/tablet) → 4-col hairline-separated (lg+)
  *
- * Mobile:  all items except first get border-top
- * Tablet:  right-column items get border-left,
- *          second-row items keep border-top
- * Desktop: all items except first get border-left,
- *          border-top removed
+ * Mobile / Tablet (< lg): bordered rounded cards (no vertical dividers)
+ * Desktop (lg+):          all items except first get border-left
  */
 const SEPARATOR = [
   "",
-  "border-t sm:border-t-0 sm:border-l",
-  "border-t lg:border-t-0 lg:border-l",
-  "border-t sm:border-l lg:border-t-0",
+  "lg:border-l",
+  "lg:border-l",
+  "lg:border-l",
 ];
 
 /* ================================================================
@@ -30,17 +27,16 @@ const SEPARATOR = [
 export function ByTheNumbers() {
   return (
     <section
-      className="relative overflow-hidden bg-white"
-      style={{ paddingTop: "clamp(4rem, 6vw, 5.5rem)", paddingBottom: "clamp(6rem, 8vw, 7rem)" }}
+      className="relative overflow-hidden bg-white py-10 pb-12 sm:py-14 lg:pt-[clamp(4rem,6vw,5.5rem)] lg:pb-[clamp(6rem,8vw,7rem)]"
       aria-labelledby="stats-heading"
     >
       {/* ── Decorative background ────────────────────────── */}
       <ContourDecoration />
 
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {/* ── Header: eyebrow + headline + supporting text ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 lg:items-end">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-16 lg:items-end">
 
           {/* Left — eyebrow + headline */}
           <div className="lg:col-span-7">
@@ -51,9 +47,9 @@ export function ByTheNumbers() {
             <Reveal direction="up">
               <h2
                 id="stats-heading"
-                className="mt-4 font-bold leading-[1.08] tracking-tight text-brand-charcoal"
+                className="mt-3 sm:mt-4 font-bold leading-[1.08] tracking-tight text-brand-charcoal"
                 style={{
-                  fontSize: "clamp(2rem, 4vw, 3rem)",
+                  fontSize: "clamp(1.75rem, 4vw, 3rem)",
                   fontFamily: "var(--font-heading)",
                 }}
               >
@@ -69,7 +65,7 @@ export function ByTheNumbers() {
           <div className="lg:col-span-5 lg:pb-1">
             <Reveal direction="up" delay={0.1}>
               <p
-                className="text-[0.95rem] leading-[1.7] text-brand-slate"
+                className="text-sm sm:text-[0.95rem] leading-[1.65] sm:leading-[1.7] text-brand-slate"
                 style={{ maxWidth: "42ch" }}
               >
                 Trusted by infrastructure developers, engineering consultants
@@ -83,9 +79,8 @@ export function ByTheNumbers() {
         {/* ── Gold accent rule ───────────────────────────── */}
         <Reveal direction="up">
           <div
-            className="h-px"
+            className="h-px mt-5 sm:mt-6 lg:mt-[clamp(2rem,3vw,2.5rem)]"
             style={{
-              marginTop: "clamp(2rem, 3vw, 2.5rem)",
               background:
                 "linear-gradient(to right, #9e7a20 0%, rgba(158,122,32,0.25) 40%, transparent 100%)",
             }}
@@ -95,22 +90,23 @@ export function ByTheNumbers() {
 
         {/* ── Statistics grid ────────────────────────────── */}
         <div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-          style={{ marginTop: "clamp(2rem, 3vw, 2.5rem)" }}
+          className="grid grid-cols-2 auto-rows-fr gap-3 lg:grid-cols-4 lg:auto-rows-auto lg:gap-0 mt-5 sm:mt-6 lg:mt-[clamp(2rem,3vw,2.5rem)]"
         >
           {STATS.map((stat, i) => (
             <div
               key={stat.label}
               className={`
-                py-6 sm:px-6 sm:py-8 lg:px-7 lg:py-0
+                max-lg:rounded-[12px] max-lg:border max-lg:bg-white max-lg:shadow-[0_1px_4px_rgba(26,36,54,0.04)]
+                px-2.5 py-4 sm:p-5 lg:px-7 lg:py-0
+                text-center lg:text-left
                 ${SEPARATOR[i]}
               `}
               style={{ borderColor: "rgba(26, 36, 54, 0.08)" }}
             >
-              <Reveal direction="up" delay={0.05 + i * 0.08}>
+              <Reveal direction="up" delay={0.05 + i * 0.08} className="h-full flex flex-col lg:block">
                 {/* Index marker */}
                 <span
-                  className="block text-[0.6rem] font-semibold tracking-[0.25em] text-brand-concrete mb-3"
+                  className="block text-[0.6rem] font-semibold tracking-[0.25em] text-brand-concrete mb-1.5 sm:mb-2 lg:mb-3"
                   style={{ fontFamily: "var(--font-heading)" }}
                   aria-hidden="true"
                 >
@@ -119,9 +115,8 @@ export function ByTheNumbers() {
 
                 {/* Stat value */}
                 <p
-                  className="font-bold leading-none tracking-tight text-brand-charcoal"
+                  className="font-bold leading-none tracking-tight text-brand-charcoal whitespace-nowrap text-[clamp(1.375rem,5.8vw,1.75rem)] lg:text-[clamp(2.25rem,3.5vw,3rem)]"
                   style={{
-                    fontSize: "clamp(2.25rem, 3.5vw, 3rem)",
                     fontFamily: "var(--font-heading)",
                   }}
                 >
@@ -133,12 +128,12 @@ export function ByTheNumbers() {
                 </p>
 
                 {/* Label */}
-                <p className="mt-3 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-brand-accent">
+                <p className="mt-1.5 sm:mt-2 lg:mt-3 text-[0.625rem] sm:text-[0.65rem] lg:text-[0.68rem] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.15em] lg:tracking-[0.18em] text-brand-accent">
                   {stat.label}
                 </p>
 
                 {/* Description */}
-                <p className="mt-3 text-[0.875rem] leading-relaxed text-brand-slate">
+                <p className="mt-1.5 sm:mt-2 lg:mt-3 text-[0.75rem] sm:text-[0.8125rem] lg:text-[0.875rem] leading-[1.45] lg:leading-relaxed text-brand-slate">
                   {stat.description}
                 </p>
               </Reveal>

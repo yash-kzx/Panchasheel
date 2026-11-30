@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ContactPage } from "@/components/pages/contact/contact-page";
@@ -43,7 +44,9 @@ export default function ContactRoute() {
     <>
       <Navbar />
       <main id="main-content">
-        <ContactPage />
+        <Suspense fallback={null}>
+          <ContactPage />
+        </Suspense>
       </main>
       <Footer />
     </>

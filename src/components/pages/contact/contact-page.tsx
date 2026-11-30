@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import MapPin from "lucide-react/dist/esm/icons/map-pin";
 import Phone from "lucide-react/dist/esm/icons/phone";
 import Mail from "lucide-react/dist/esm/icons/mail";
@@ -14,7 +14,7 @@ import CheckCircle from "lucide-react/dist/esm/icons/check-circle";
 import AlertCircle from "lucide-react/dist/esm/icons/alert-circle";
 import ExternalLink from "lucide-react/dist/esm/icons/external-link";
 import { Reveal } from "@/components/ui/reveal";
-import { CONTACT, SITE_NAME } from "@/lib/constants";
+import { CONTACT } from "@/lib/constants";
 import { EnquirySchema, SERVICE_OPTIONS, type EnquiryData } from "@/lib/enquiry-schema";
 
 /* ── Contact constants ───────────────────────────────────────────────────── */
@@ -83,7 +83,15 @@ function ContactInfoCard({
 
 /* ── Contact Form ────────────────────────────────────────────────────────── */
 function ContactForm() {
-  const [fields, setFields] = useState<EnquiryData>(INITIAL_FIELDS);
+  const searchParams = useSearchParams();
+  const [fields, setFields] = useState<EnquiryData>(() => {
+    const svc = searchParams.get("service");
+    return {
+      ...INITIAL_FIELDS,
+      service:
+        svc && (SERVICE_OPTIONS as readonly string[]).includes(svc) ? svc : "",
+    };
+  });
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof EnquiryData, string>>>({});
   const [formState, setFormState] = useState<FormState>({ status: "idle" });
   const [company, setCompany] = useState("");

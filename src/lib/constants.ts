@@ -29,7 +29,7 @@ export const FOUNDER = {
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
+  { label: "Services", href: "/services" },
   { label: "Industries", href: "#industries" },
   { label: "Our Work", href: "/our-work" },
   { label: "Achievements", href: "/achievements" },

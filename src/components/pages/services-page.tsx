@@ -1,162 +1,326 @@
 "use client";
 
+import { useState, useId } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right";
+import ChevronDown from "lucide-react/dist/esm/icons/chevron-down";
+import ArrowRight from "lucide-react/dist/esm/icons/arrow-right";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionLabel } from "@/components/ui/section-label";
-import ArrowRight from "lucide-react/dist/esm/icons/arrow-right";
 
 /* ================================================================
-   SERVICE CATEGORIES DATA
+   SERVICE DATA
+   serviceOption must exactly match SERVICE_OPTIONS in enquiry-schema.ts
    ================================================================ */
 
-const SERVICE_CATEGORIES = [
+interface ServiceItem {
+  id: string;
+  index: string;
+  name: string;
+  serviceOption: string;
+  iconKey: string;
+  image: string;
+  imageAlt: string;
+  description: string;
+  applications: string[];
+}
+
+const SERVICES: ServiceItem[] = [
   {
-    number: "01",
-    title: "Survey Technologies",
-    image: "/images/services-survey-technologies.jpg",
+    id: "dgps-survey",
+    index: "01",
+    name: "DGPS Survey",
+    serviceOption: "DGPS Survey",
+    iconKey: "satellite",
+    image: "/images/services/service-dgps-survey.webp",
     imageAlt:
-      "Professional survey drone flying over terrain with GNSS equipment visible on the ground",
-    services: [
-      {
-        name: "Drone / UAV Survey",
-        description:
-          "High-resolution aerial data for accurate mapping and terrain analysis.",
-        icon: "drone",
-      },
-      {
-        name: "DGPS / GNSS Survey",
-        description:
-          "High-precision positioning and control for infrastructure projects.",
-        icon: "satellite",
-      },
-      {
-        name: "LiDAR Survey",
-        description:
-          "Detailed 3D data capture for complex and large-scale areas.",
-        icon: "lidar",
-      },
-      {
-        name: "Total Station Survey",
-        description:
-          "Precise ground surveying for engineering and construction requirements.",
-        icon: "totalstation",
-      },
-      {
-        name: "Thermal Survey",
-        description:
-          "Thermal data capture for infrastructure, energy and asset inspection.",
-        icon: "thermal",
-      },
+      "Illustrative scene of a surveyor operating a GNSS rover pole beside a tripod-mounted DGPS base station across a cleared infrastructure corridor",
+    description:
+      "Sub-centimetre differential GPS positioning for geodetic control networks, infrastructure layout, and precise boundary demarcation across all terrain types.",
+    applications: [
+      "Geodetic control network establishment",
+      "Infrastructure corridor layout",
+      "Boundary and cadastral demarcation",
+      "Ground control points for aerial surveys",
     ],
   },
   {
-    number: "02",
-    title: "Mapping & Geospatial",
-    image: "/images/services-mapping-geospatial.jpg",
+    id: "drone-survey",
+    index: "02",
+    name: "Drone / UAV Survey",
+    serviceOption: "Drone Survey",
+    iconKey: "drone",
+    image: "/images/services/service-drone-survey.webp",
     imageAlt:
-      "Aerial topographic view of terrain with river drainage and natural features",
-    services: [
-      {
-        name: "Topographic Survey",
-        description:
-          "Detailed mapping of natural and man-made features.",
-        icon: "topo",
-      },
-      {
-        name: "Photogrammetry",
-        description:
-          "Accurate 2D and 3D models from aerial imagery.",
-        icon: "photogrammetry",
-      },
-      {
-        name: "GIS Mapping",
-        description:
-          "Spatial data creation, analysis and custom mapping solutions.",
-        icon: "gis",
-      },
-      {
-        name: "Terrain Modelling",
-        description: "DTM, DSM and high-accuracy terrain models.",
-        icon: "terrain",
-      },
-      {
-        name: "Contour Mapping",
-        description:
-          "Contour generation for planning, design and analysis.",
-        icon: "contour",
-      },
+      "Illustrative scene of an enterprise multi-rotor mapping UAV flying over earthworks while a pilot monitors telemetry on a ground control station",
+    description:
+      "High-resolution photogrammetric aerial surveys delivering orthomosaics, DSMs, DTMs, and point clouds for rapid, accurate mapping of large and inaccessible areas.",
+    applications: [
+      "Orthomosaic and 3D model generation",
+      "Volumetric stockpile calculations",
+      "Progress monitoring and site documentation",
+      "Corridor and corridor mapping",
     ],
   },
   {
-    number: "03",
-    title: "Infrastructure Applications",
-    image: "/images/services-infrastructure-applications.jpg",
+    id: "lidar-survey",
+    index: "03",
+    name: "LiDAR Survey",
+    serviceOption: "LiDAR Survey",
+    iconKey: "lidar",
+    image: "/images/services/service-lidar-survey.webp",
     imageAlt:
-      "Aerial view of a major highway expressway interchange under construction",
-    services: [
-      {
-        name: "Solar & Renewable Energy",
-        description:
-          "Survey and mapping for solar parks and renewable-energy projects.",
-        icon: "solar",
-      },
-      {
-        name: "Highway / Road Survey",
-        description:
-          "Corridor surveying for highways, expressways and road infrastructure.",
-        icon: "highway",
-      },
-      {
-        name: "Railway Survey",
-        description:
-          "High-precision surveys for railway alignment and infrastructure.",
-        icon: "railway",
-      },
-      {
-        name: "Mining Survey",
-        description:
-          "Terrain and volume surveys for mining and resource management.",
-        icon: "mining",
-      },
-      {
-        name: "Transmission Line Survey",
-        description:
-          "Route survey, tower locations and corridor mapping.",
-        icon: "transmission",
-      },
-      {
-        name: "Land Acquisition Survey",
-        description:
-          "Survey and documentation support for land acquisition and development.",
-        icon: "land",
-      },
+      "Illustrative scene of a tripod-mounted terrestrial 3D laser scanner capturing spatial data beside a concrete viaduct construction site",
+    description:
+      "Airborne and mobile LiDAR for dense 3D point cloud acquisition, enabling detailed terrain modelling, feature extraction, and corridor analysis at scale.",
+    applications: [
+      "High-density terrain and elevation modelling",
+      "Vegetation and canopy analysis",
+      "Power line and corridor profiling",
+      "Urban 3D modelling and change detection",
     ],
   },
-] as const;
+  {
+    id: "topographic-survey",
+    index: "04",
+    name: "Topographical Survey",
+    serviceOption: "Topographical Survey",
+    iconKey: "topo",
+    image: "/images/services/service-topographical-survey.webp",
+    imageAlt:
+      "Illustrative scene of survey engineers collecting elevation data with a Total Station and prism pole across undulating open terrain",
+    description:
+      "Detailed ground and aerial surveys mapping natural and man-made features with accurate contour generation for design, planning, and engineering purposes.",
+    applications: [
+      "Contour mapping and terrain modelling",
+      "Natural and built feature capture",
+      "Pre-design feasibility surveys",
+      "Floodplain and drainage analysis",
+    ],
+  },
+  {
+    id: "transmission-line-survey",
+    index: "05",
+    name: "Transmission Line Survey",
+    serviceOption: "Transmission Line Survey",
+    iconKey: "transmission",
+    image: "/images/services/service-transmission-line-survey.webp",
+    imageAlt:
+      "Illustrative scene of a survey engineer operating a GNSS rover in front of high-voltage transmission towers extending across rural terrain",
+    description:
+      "End-to-end route surveying, tower location, sag-tension profiling, and corridor mapping for high-voltage transmission and distribution line projects.",
+    applications: [
+      "Tower location and foundation layout",
+      "Route alignment and corridor mapping",
+      "Sag-tension and clearance analysis",
+      "Right-of-way demarcation",
+    ],
+  },
+  {
+    id: "gis-mapping",
+    index: "06",
+    name: "GIS Mapping",
+    serviceOption: "GIS Mapping",
+    iconKey: "gis",
+    image: "/images/services/service-gis-mapping.webp",
+    imageAlt:
+      "Illustrative scene of a geospatial analyst reviewing satellite imagery, road networks, and cadastral parcel layers on dual workstation displays",
+    description:
+      "Comprehensive spatial data creation, attribute database integration, and thematic map production for asset management, planning, and infrastructure decision-making.",
+    applications: [
+      "Thematic and cadastral map production",
+      "Asset inventory and attribute database",
+      "Spatial analysis and overlay mapping",
+      "Web GIS layer preparation",
+    ],
+  },
+  {
+    id: "railway-survey",
+    index: "07",
+    name: "Railway Survey",
+    serviceOption: "Railway Survey",
+    iconKey: "railway",
+    image: "/images/services/service-railway-survey.webp",
+    imageAlt:
+      "Illustrative scene of survey engineers taking alignment measurements on a gravel maintenance path safely clear of broad-gauge railway tracks",
+    description:
+      "High-precision alignment surveys, cross-section profiling, and track geometry assessments for new railway corridors, rehabilitation, and gauge-conversion projects.",
+    applications: [
+      "Alignment and corridor profiling",
+      "Cross-section and earthwork estimation",
+      "Station and yard layout surveys",
+      "Track geometry and clearance assessment",
+    ],
+  },
+  {
+    id: "highway-survey",
+    index: "08",
+    name: "Highway Survey",
+    serviceOption: "Highway Survey",
+    iconKey: "highway",
+    image: "/images/services/service-highway-survey.webp",
+    imageAlt:
+      "Illustrative scene of highway surveyors operating a Total Station and GNSS rover beside a multi-lane expressway construction corridor",
+    description:
+      "Detailed corridor surveys for highways, expressways, and road upgradation projects — covering alignment, cross-sections, ROW demarcation, and quantity estimation.",
+    applications: [
+      "Horizontal and vertical alignment design support",
+      "Cross-section and earthwork volume calculation",
+      "Right-of-way boundary demarcation",
+      "Intersection and interchange surveys",
+    ],
+  },
+  {
+    id: "mining-survey",
+    index: "09",
+    name: "Mining Survey",
+    serviceOption: "Mining Survey",
+    iconKey: "mining",
+    image: "/images/services/service-mining-survey.webp",
+    imageAlt:
+      "Illustrative scene of a survey crew operating a Total Station and mapping UAV from a stable observation berm overlooking a terraced open-pit mine",
+    description:
+      "Terrain surveys, volumetric calculations, and monitoring for open-cast and underground mining projects supporting resource management and regulatory compliance.",
+    applications: [
+      "Volumetric stockpile and pit calculations",
+      "Mining lease boundary demarcation",
+      "Subsidence and deformation monitoring",
+      "Haul road and infrastructure layout",
+    ],
+  },
+  {
+    id: "solar-power-survey",
+    index: "10",
+    name: "Solar Power Survey",
+    serviceOption: "Solar Power Survey",
+    iconKey: "solar",
+    image: "/images/services/service-solar-power-survey.webp",
+    imageAlt:
+      "Illustrative scene of a surveyor operating GNSS equipment on an elevated pad overlooking rows of utility-scale solar photovoltaic panels",
+    description:
+      "Site feasibility surveys, slope and shadow analysis, and layout planning for utility-scale solar parks and distributed renewable energy installations.",
+    applications: [
+      "Slope, aspect, and shadow analysis",
+      "Panel layout and row-spacing optimisation",
+      "Substation and cable route mapping",
+      "Earthwork volume estimation for grading",
+    ],
+  },
+  {
+    id: "irrigation-river-survey",
+    index: "11",
+    name: "Irrigation & River Survey",
+    serviceOption: "Irrigation & River Survey",
+    iconKey: "contour",
+    image: "/images/services/service-irrigation-river-survey.webp",
+    imageAlt:
+      "Illustrative scene of a surveyor operating GNSS rover and tripod base station along a concrete-lined irrigation canal embankment",
+    description:
+      "Hydrographic and topographic surveys for canal design, river basin mapping, dam site investigations, and water-resource planning for irrigation projects.",
+    applications: [
+      "Canal alignment and cross-section survey",
+      "River bathymetric and bank profiling",
+      "Dam site and reservoir mapping",
+      "Catchment area and drainage analysis",
+    ],
+  },
+  {
+    id: "land-acquisition",
+    index: "12",
+    name: "Private Land Acquisition",
+    serviceOption: "Private Land Acquisition",
+    iconKey: "land",
+    image: "/images/industries-infrastructure.avif",
+    imageAlt: "Cadastral boundary survey for land acquisition",
+    description:
+      "Cadastral and boundary surveys, documentation, and GIS database creation supporting land acquisition, compensation assessment, and legal compliance.",
+    applications: [
+      "Boundary demarcation and parcel mapping",
+      "Acquisition corridor strip mapping",
+      "Land-use classification surveys",
+      "GIS database for revenue records",
+    ],
+  },
+  {
+    id: "utility-mapping",
+    index: "13",
+    name: "Utility Mapping",
+    serviceOption: "Utility Mapping",
+    iconKey: "gis",
+    image: "/images/industry-smart-cities.avif",
+    imageAlt: "Utility infrastructure mapping for urban area",
+    description:
+      "Above-ground and underground utility detection, mapping, and GIS layer creation for water, power, telecom, and gas networks across urban and rural corridors.",
+    applications: [
+      "Underground utility detection and mapping",
+      "Asset attribute and condition recording",
+      "Conflict detection for new infrastructure",
+      "Utility GIS database and reporting",
+    ],
+  },
+  {
+    id: "construction-survey",
+    index: "14",
+    name: "Construction Survey",
+    serviceOption: "Construction Survey",
+    iconKey: "totalstation",
+    image: "/images/industry-construction.avif",
+    imageAlt: "Construction site survey with total station instrument",
+    description:
+      "Precise as-built, setting-out, and progress monitoring surveys for civil construction projects — ensuring structures are built accurately to design specifications.",
+    applications: [
+      "Setting-out and layout surveying",
+      "As-built and completion surveys",
+      "Progress monitoring and quantity verification",
+      "Structural deformation and settlement monitoring",
+    ],
+  },
+  {
+    id: "thermal-survey",
+    index: "15",
+    name: "Thermal Survey",
+    serviceOption: "Other",
+    iconKey: "thermal",
+    image: "/images/industry-solar.avif",
+    imageAlt: "Thermal imaging drone survey over solar panels and infrastructure",
+    description:
+      "Drone-based thermal imaging for infrastructure inspection, solar panel diagnostics, electrical fault detection, and asset condition assessment using high-resolution thermal cameras.",
+    applications: [
+      "Solar panel hotspot and fault detection",
+      "Electrical infrastructure thermal inspection",
+      "Building envelope heat-loss analysis",
+      "Industrial equipment condition monitoring",
+    ],
+  },
+];
 
 /* ================================================================
    INLINE SVG ICONS
-   Lightweight technical line icons matching the Panchasheel aesthetic.
    ================================================================ */
 
-function ServiceIcon({ icon }: { icon: string }) {
-  const stroke = "currentColor";
-  const sw = 1.5;
-  const size = 22;
+function ServiceIcon({
+  iconKey,
+  className = "",
+}: {
+  iconKey: string;
+  className?: string;
+}) {
   const props = {
-    width: size,
-    height: size,
+    width: 20,
+    height: 20,
     viewBox: "0 0 24 24",
     fill: "none",
-    stroke,
-    strokeWidth: sw,
+    stroke: "currentColor",
+    strokeWidth: 1.6,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
-    className: "flex-shrink-0 text-brand-accent",
     "aria-hidden": true as const,
+    className,
   };
 
-  switch (icon) {
+  switch (iconKey) {
     case "drone":
       return (
         <svg {...props}>
@@ -206,26 +370,11 @@ function ServiceIcon({ icon }: { icon: string }) {
           <circle cx="4" cy="18" r="1" />
         </svg>
       );
-    case "photogrammetry":
-      return (
-        <svg {...props}>
-          <rect x="3" y="3" width="18" height="14" rx="1" />
-          <path d="M3 17l5-5 4 4 3-3 6 6" />
-          <circle cx="8.5" cy="8.5" r="1.5" />
-        </svg>
-      );
     case "gis":
       return (
         <svg {...props}>
           <rect x="2" y="2" width="20" height="20" rx="1" />
           <path d="M2 8h20M2 14h20M8 2v20M14 2v20" />
-        </svg>
-      );
-    case "terrain":
-      return (
-        <svg {...props}>
-          <path d="M2 20l7-12 5 8 4-6 4 10" />
-          <path d="M2 16l7-8 5 6 4-4 4 6" strokeDasharray="3 3" />
         </svg>
       );
     case "contour":
@@ -296,7 +445,304 @@ function ServiceIcon({ icon }: { icon: string }) {
 }
 
 /* ================================================================
-   SERVICES PAGE CONTENT
+   DESKTOP SPLIT-PANEL EXPLORER
+   ================================================================ */
+
+function DesktopExplorer() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const active = SERVICES[activeIdx];
+
+  return (
+    <div className="hidden lg:grid grid-cols-[35%_65%] gap-6 items-start">
+      {/* ── Left nav panel ───────────────────────────────────── */}
+      <nav aria-label="Service navigation" className="flex flex-col">
+        {SERVICES.map((svc, idx) => {
+          const isActive = idx === activeIdx;
+          return (
+            <button
+              key={svc.id}
+              type="button"
+              onClick={() => setActiveIdx(idx)}
+              aria-current={isActive ? "true" : undefined}
+              className={`group relative flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-1 ${
+                idx < SERVICES.length - 1
+                  ? "border-b border-[#e8e5e0]"
+                  : ""
+              } ${
+                isActive
+                  ? "bg-brand-charcoal rounded-[6px]"
+                  : "bg-white hover:bg-brand-warm"
+              }`}
+            >
+              {/* Gold left accent for active */}
+              {isActive && (
+                <span
+                  className="absolute left-0 top-1/2 -translate-y-1/2 h-[60%] w-[3px] rounded-r-full bg-brand-accent"
+                  aria-hidden="true"
+                />
+              )}
+
+              {/* Index */}
+              <span
+                className={`font-mono text-[0.6rem] font-bold tracking-[0.15em] flex-shrink-0 w-5 ${
+                  isActive ? "text-brand-accent" : "text-brand-concrete"
+                }`}
+              >
+                {svc.index}
+              </span>
+
+              {/* Icon */}
+              <span
+                className={`flex-shrink-0 ${
+                  isActive ? "text-brand-accent" : "text-brand-slate"
+                }`}
+              >
+                <ServiceIcon iconKey={svc.iconKey} />
+              </span>
+
+              {/* Name */}
+              <span
+                className={`flex-1 text-[0.85rem] font-semibold leading-snug ${
+                  isActive ? "text-white" : "text-brand-charcoal"
+                }`}
+                style={{ fontFamily: "var(--font-heading)" }}
+              >
+                {svc.name}
+              </span>
+
+              {/* Chevron */}
+              <ChevronRight
+                className={`flex-shrink-0 h-3.5 w-3.5 transition-colors ${
+                  isActive
+                    ? "text-brand-accent"
+                    : "text-brand-concrete opacity-0 group-hover:opacity-100"
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* ── Right detail panel ──────────────────────────────── */}
+      <div className="sticky top-28">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={active.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="bg-white border border-[#e8e5e0] rounded-[12px] overflow-hidden"
+            style={{ boxShadow: "0 4px 24px rgba(26,36,54,0.08), 0 1px 4px rgba(26,36,54,0.04)" }}
+          >
+            {/* Service image */}
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-brand-charcoal/5">
+              <Image
+                src={active.image}
+                alt={active.imageAlt}
+                fill
+                className="object-cover"
+                sizes="(max-width: 1280px) 62vw, 780px"
+                priority={activeIdx === 0}
+              />
+              {/* Subtle bottom gradient */}
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-charcoal/30 via-transparent to-transparent pointer-events-none" />
+              {/* Index badge */}
+              <div className="absolute top-4 left-4 flex items-center gap-2">
+                <span
+                  className="text-[0.6rem] font-mono font-bold tracking-[0.2em] text-brand-accent bg-brand-charcoal/80 px-2 py-1 rounded-[4px]"
+                  aria-hidden="true"
+                >
+                  {active.index}
+                </span>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="p-8">
+              {/* Heading */}
+              <h2
+                className="text-[1.5rem] lg:text-[1.75rem] font-bold text-brand-charcoal leading-tight tracking-tight mb-3"
+                style={{ fontFamily: "var(--font-heading)" }}
+              >
+                {active.name}
+              </h2>
+
+              {/* Description */}
+              <p className="text-[0.95rem] leading-[1.65] text-brand-slate mb-6">
+                {active.description}
+              </p>
+
+              {/* Applications */}
+              <div className="mb-7">
+                <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-brand-concrete mb-3">
+                  Key Applications
+                </p>
+                <ul className="space-y-2">
+                  {active.applications.map((app) => (
+                    <li key={app} className="flex items-start gap-2.5">
+                      <span
+                        className="mt-[5px] flex-shrink-0 h-[6px] w-[6px] rounded-full bg-brand-accent"
+                        aria-hidden="true"
+                      />
+                      <span className="text-[0.88rem] text-brand-charcoal leading-snug">
+                        {app}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* CTA */}
+              <Link
+                href={`/contact?service=${encodeURIComponent(active.serviceOption)}`}
+                className="inline-flex items-center gap-2 rounded-[8px] bg-brand-charcoal px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-brand-steel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
+              >
+                Enquire About This Service
+                <ArrowRight className="h-4 w-4 text-brand-accent" aria-hidden="true" />
+              </Link>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/* ================================================================
+   MOBILE ACCORDION EXPLORER
+   ================================================================ */
+
+function MobileAccordion() {
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const uid = useId();
+
+  return (
+    <div className="lg:hidden flex flex-col divide-y divide-[#e8e5e0] border border-[#e8e5e0] rounded-[10px] overflow-hidden">
+      {SERVICES.map((svc, idx) => {
+        const isOpen = openIdx === idx;
+        const headingId = `${uid}-acc-h-${idx}`;
+        const panelId = `${uid}-acc-p-${idx}`;
+
+        return (
+          <div key={svc.id} className="bg-white">
+            {/* Accordion trigger */}
+            <button
+              type="button"
+              id={headingId}
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              onClick={() => setOpenIdx(isOpen ? null : idx)}
+              className={`flex w-full items-center gap-3 px-4 py-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-accent ${
+                isOpen ? "bg-brand-charcoal" : "hover:bg-brand-warm"
+              }`}
+            >
+              {/* Index */}
+              <span
+                className={`font-mono text-[0.6rem] font-bold tracking-[0.15em] flex-shrink-0 ${
+                  isOpen ? "text-brand-accent" : "text-brand-concrete"
+                }`}
+              >
+                {svc.index}
+              </span>
+
+              {/* Icon */}
+              <span className={`flex-shrink-0 ${isOpen ? "text-brand-accent" : "text-brand-slate"}`}>
+                <ServiceIcon iconKey={svc.iconKey} />
+              </span>
+
+              {/* Name */}
+              <span
+                className={`flex-1 text-[0.88rem] font-semibold leading-snug ${
+                  isOpen ? "text-white" : "text-brand-charcoal"
+                }`}
+                style={{ fontFamily: "var(--font-heading)" }}
+              >
+                {svc.name}
+              </span>
+
+              {/* Toggle icon */}
+              <ChevronDown
+                className={`flex-shrink-0 h-4 w-4 transition-transform duration-200 ${
+                  isOpen ? "rotate-180 text-brand-accent" : "text-brand-concrete"
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {/* Accordion panel */}
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={headingId}
+                  key="panel"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25, ease: "easeInOut" }}
+                  style={{ overflow: "hidden" }}
+                >
+                  <div className="px-4 pb-5 pt-4">
+                    {/* Image */}
+                    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[8px] bg-brand-charcoal/5 mb-4">
+                      <Image
+                        src={svc.image}
+                        alt={svc.imageAlt}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 640px) 90vw, (max-width: 1023px) 92vw, 768px"
+                      />
+                    </div>
+
+                    {/* Description */}
+                    <p className="text-[0.88rem] leading-[1.65] text-brand-slate mb-4">
+                      {svc.description}
+                    </p>
+
+                    {/* Applications */}
+                    <div className="mb-5">
+                      <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-brand-concrete mb-2">
+                        Key Applications
+                      </p>
+                      <ul className="space-y-1.5">
+                        {svc.applications.map((app) => (
+                          <li key={app} className="flex items-start gap-2">
+                            <span
+                              className="mt-[5px] flex-shrink-0 h-[5px] w-[5px] rounded-full bg-brand-accent"
+                              aria-hidden="true"
+                            />
+                            <span className="text-[0.84rem] text-brand-charcoal leading-snug">
+                              {app}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {/* CTA */}
+                    <Link
+                      href={`/contact?service=${encodeURIComponent(svc.serviceOption)}`}
+                      className="inline-flex items-center gap-2 rounded-[8px] bg-brand-charcoal px-5 py-2.5 text-[0.84rem] font-semibold text-white transition-colors duration-200 hover:bg-brand-steel"
+                    >
+                      Enquire About This Service
+                      <ArrowRight className="h-3.5 w-3.5 text-brand-accent" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ================================================================
+   SERVICES PAGE CONTENT — main export
    ================================================================ */
 
 export function ServicesPageContent() {
@@ -367,7 +813,6 @@ export function ServicesPageContent() {
                 </p>
               </Reveal>
 
-              {/* Technical vertical label */}
               <Reveal direction="up">
                 <div className="mt-8 flex items-center gap-4">
                   <div className="h-px flex-1 bg-brand-charcoal/10" />
@@ -387,95 +832,27 @@ export function ServicesPageContent() {
         </div>
       </section>
 
-      {/* ── THREE SERVICE CATEGORIES ─────────────────────────── */}
-      <section className="relative pb-20 lg:pb-28" aria-label="Service categories">
+      {/* ── SERVICE EXPLORER ─────────────────────────────────── */}
+      <section
+        className="relative pb-20 lg:pb-28"
+        aria-label="Interactive service explorer"
+      >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-6">
-            {SERVICE_CATEGORIES.map((category, catIdx) => (
-              <Reveal
-                key={category.number}
-                direction="up"
-                delay={catIdx * 0.1}
-              >
-                <div className="flex flex-col">
-                  {/* Category Hero Image */}
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-brand-stone/20">
-                    <Image
-                      src={category.image}
-                      alt={category.imageAlt}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                    {/* Bottom gradient for text readability */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-charcoal/70 via-transparent to-transparent" />
-
-                    {/* Category number + title overlay */}
-                    <div className="absolute bottom-0 left-0 right-0 p-6">
-                      <span
-                        className="block text-[0.65rem] font-mono text-brand-accent tracking-[0.2em] mb-2"
-                        aria-hidden="true"
-                      >
-                        {category.number}
-                      </span>
-                      <h2
-                        className="text-[1.35rem] lg:text-[1.5rem] font-bold text-white tracking-tight leading-tight"
-                        style={{ fontFamily: "var(--font-heading)" }}
-                      >
-                        {category.title}
-                      </h2>
-                    </div>
-                  </div>
-
-                  {/* Service list */}
-                  <div className="border-x border-b border-brand-charcoal/8 bg-white">
-                    {category.services.map((service, svcIdx) => (
-                      <div
-                        key={service.name}
-                        className={`group flex items-start gap-4 px-6 py-5 transition-colors duration-200 hover:bg-brand-warm/60 ${
-                          svcIdx < category.services.length - 1
-                            ? "border-b border-brand-charcoal/6"
-                            : ""
-                        }`}
-                      >
-                        {/* Icon */}
-                        <div className="mt-0.5">
-                          <ServiceIcon icon={service.icon} />
-                        </div>
-
-                        {/* Content */}
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-[0.92rem] font-bold text-brand-charcoal leading-snug mb-1 group-hover:text-brand-steel transition-colors duration-200">
-                            {service.name}
-                          </h3>
-                          <p className="text-[0.82rem] leading-[1.5] text-brand-slate">
-                            {service.description}
-                          </p>
-                        </div>
-
-                        {/* Gold arrow */}
-                        <div className="mt-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-200 transform translate-x-0 group-hover:translate-x-1">
-                          <ArrowRight
-                            className="h-4 w-4 text-brand-accent"
-                            aria-hidden="true"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal direction="up">
+            <DesktopExplorer />
+            <MobileAccordion />
+            <p className="mt-4 text-right text-[0.7rem] text-brand-concrete/80">
+              Visuals are illustrative representations of standard surveying equipment and field methodologies.
+            </p>
+          </Reveal>
         </div>
       </section>
 
-      {/* ── BOTTOM TERRAIN TREATMENT ────────────────────────── */}
+      {/* ── BOTTOM TERRAIN TREATMENT ─────────────────────────── */}
       <section
         className="relative py-16 lg:py-20 overflow-hidden"
         aria-label="From the ground to a stronger tomorrow"
       >
-        {/* Topographic terrain SVG */}
         <div
           className="absolute inset-0 pointer-events-none select-none"
           aria-hidden="true"
@@ -486,7 +863,6 @@ export function ServicesPageContent() {
             fill="none"
             preserveAspectRatio="none"
           >
-            {/* Contour lines */}
             <path
               d="M0 180 L80 174 L160 176 L260 166 L360 162 L440 158 L540 164 L640 156 L720 152 L820 148 L900 152 L1000 146 L1080 142 L1160 148 L1260 154 L1340 158 L1440 155"
               stroke="#1a2436"
@@ -499,62 +875,9 @@ export function ServicesPageContent() {
               strokeWidth="0.5"
               opacity="0.03"
             />
-            <path
-              d="M0 220 L80 218 L160 219 L260 214 L360 211 L440 208 L540 212 L640 207 L720 204 L820 201 L900 204 L1000 199 L1080 196 L1160 201 L1260 206 L1340 209 L1440 207"
-              stroke="#1a2436"
-              strokeWidth="0.4"
-              opacity="0.02"
-            />
-
-            {/* Horizontal reference lines */}
-            <line
-              x1="0"
-              y1="140"
-              x2="1440"
-              y2="140"
-              stroke="#1a2436"
-              strokeWidth="0.3"
-              opacity="0.015"
-            />
-            <line
-              x1="0"
-              y1="240"
-              x2="1440"
-              y2="240"
-              stroke="#1a2436"
-              strokeWidth="0.3"
-              opacity="0.015"
-            />
-
-            {/* Vertical survey ticks */}
-            {[240, 480, 720, 960, 1200].map((x) => (
-              <line
-                key={`t-${x}`}
-                x1={x}
-                y1="155"
-                x2={x}
-                y2="165"
-                stroke="#1a2436"
-                strokeWidth="0.4"
-                opacity="0.025"
-              />
-            ))}
-
-            {/* Single subtle coordinate label */}
-            <text
-              x="1260"
-              y="130"
-              fontSize="5"
-              fill="#1a2436"
-              opacity="0.025"
-              fontFamily="monospace"
-            >
-              E 77°24′
-            </text>
           </svg>
         </div>
 
-        {/* Footer statement */}
         <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
           <Reveal direction="up">
             <div className="flex items-center gap-6">

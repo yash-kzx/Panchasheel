@@ -131,7 +131,7 @@ export function HeroSection() {
 
                 {/* Secondary — ghost with ruled border */}
                 <Link
-                  href="#services"
+                  href="/services"
                   id="hero-cta-secondary"
                   className="hero-cta-secondary inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold transition-all duration-200"
                   style={{
