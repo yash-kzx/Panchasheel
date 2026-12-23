@@ -84,7 +84,7 @@ export default async function SurveyPage({ params }: PageProps<"/services/[slug]
 
   return (
     <>
-      <Navbar />
+      <Navbar quoteHref={quoteUrl} />
       <main id="main-content">
         <section className="bg-brand-charcoal text-white pt-32 pb-12 lg:pt-40 lg:pb-20">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 grid gap-10 lg:grid-cols-2 items-center">
