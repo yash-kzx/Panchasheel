@@ -7,7 +7,7 @@ import { ContactPage } from "@/components/pages/contact/contact-page";
 const CANONICAL_URL = "https://www.panchasheelgeoinfra.com";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Panchasheel Geo Infra Solutions, Bhopal",
+  title: "Contact Our Bhopal Survey Team",
   description:
     "Contact Panchasheel Geo Infra Solutions in Bhopal for Drone, DGPS, LiDAR, Topographic and infrastructure surveying services across India. Discuss your project requirements with our team.",
   alternates: {

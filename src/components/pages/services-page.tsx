@@ -2,6 +2,7 @@
 
 import { useState, useId } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { surveyServices } from "@/lib/survey-services";
 import Image from "next/image";
 import Link from "next/link";
 import ChevronRight from "lucide-react/dist/esm/icons/chevron-right";
@@ -61,7 +62,7 @@ const SERVICES: ServiceItem[] = [
       "Orthomosaic and 3D model generation",
       "Volumetric stockpile calculations",
       "Progress monitoring and site documentation",
-      "Corridor and corridor mapping",
+      "Road and rail corridor mapping",
     ],
   },
   {
@@ -813,20 +814,17 @@ export function ServicesPageContent() {
                 </p>
               </Reveal>
 
-              <Reveal direction="up">
-                <div className="mt-8 flex items-center gap-4">
-                  <div className="h-px flex-1 bg-brand-charcoal/10" />
-                  <div className="flex gap-3 text-[0.6rem] font-mono uppercase tracking-[0.2em] text-brand-concrete">
-                    <span>Survey</span>
-                    <span className="text-brand-accent">·</span>
-                    <span>Map</span>
-                    <span className="text-brand-accent">·</span>
-                    <span>Analyse</span>
-                    <span className="text-brand-accent">·</span>
-                    <span>Deliver</span>
-                  </div>
-                </div>
-              </Reveal>
+              <nav aria-label="Survey details" className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+                {surveyServices.map(({ slug, name }) => (
+                  <Link
+                    key={slug}
+                    href={`/services/${slug}`}
+                    className="py-2 text-sm font-semibold text-brand-accent-dark underline underline-offset-4 hover:text-brand-charcoal"
+                  >
+                    {name}
+                  </Link>
+                ))}
+              </nav>
             </div>
           </div>
         </div>

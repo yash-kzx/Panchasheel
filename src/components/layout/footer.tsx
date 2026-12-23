@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { surveyServices } from "@/lib/survey-services";
 import Image from "next/image";
 import Mail from "lucide-react/dist/esm/icons/mail";
 import Phone from "lucide-react/dist/esm/icons/phone";
@@ -6,9 +7,7 @@ import MapPin from "lucide-react/dist/esm/icons/map-pin";
 import { SITE_NAME, CONTACT } from "@/lib/constants";
 
 const SERVICE_LINKS = [
-  { label: "DGPS Survey", href: "/services" },
-  { label: "Drone Survey", href: "/services" },
-  { label: "LiDAR Survey", href: "/services" },
+  ...surveyServices.map(({ name, slug }) => ({ label: name, href: `/services/${slug}` })),
   { label: "Topographic Survey", href: "/services" },
   { label: "GIS Mapping", href: "/services" },
 ];
