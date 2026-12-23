@@ -1,5 +1,7 @@
 "use client";
 
+import { surveyServices } from "@/lib/survey-services";
+import Link from "next/link";
 import Image from "next/image";
 import { Reveal } from "@/components/ui/reveal";
 import type { ProjectEntry } from "@/lib/projects-data";
@@ -119,6 +121,21 @@ export function ProjectCard({ project, delay = 0 }: ProjectCardProps) {
                   <span className="text-xs font-medium text-brand-steel">{project.year}</span>
                 </div>
               )}
+            </div>
+          )}
+
+          {project.relatedServices && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+              <span className="text-brand-slate">Related services</span>
+              {surveyServices.filter(({ slug }) => project.relatedServices?.includes(slug)).map(({ slug, name }) => (
+                <Link
+                  key={slug}
+                  href={`/services/${slug}`}
+                  className="font-semibold text-brand-accent-dark underline underline-offset-4 hover:text-brand-charcoal"
+                >
+                  {name}
+                </Link>
+              ))}
             </div>
           )}
 

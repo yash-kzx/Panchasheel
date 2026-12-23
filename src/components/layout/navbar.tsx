@@ -2,13 +2,20 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Menu from "lucide-react/dist/esm/icons/menu";
 import X from "lucide-react/dist/esm/icons/x";
 import Phone from "lucide-react/dist/esm/icons/phone";
 import { NAV_LINKS, SITE_NAME, CONTACT } from "@/lib/constants";
 
-export function Navbar() {
+export function Navbar({ quoteHref }: { quoteHref?: string }) {
+  const isHome = usePathname() === "/";
+  const quoteLink = quoteHref ?? (isHome ? "#contact" : "/contact");
+  const links = NAV_LINKS.map(({ label, href }) => ({
+    label,
+    href: !isHome && href.startsWith("#") ? `/${href}` : href,
+  }));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -64,15 +71,9 @@ export function Navbar() {
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!mobileOpen) return; // desktop — do nothing special
 
-    const isPageRoute = !href.startsWith("#") && !href.startsWith("/#");
-
-    if (isPageRoute) {
-      // Close menu; allow the Link's default navigation to proceed
+    if (!href.startsWith("#")) {
+      // Mobile links replace the menu history entry without racing history.back().
       setMobileOpen(false);
-      if (window.history.state?.menuOpen) {
-        // Pop the dummy menu state so the router's push lands cleanly
-        window.history.back();
-      }
       return;
     }
 
@@ -185,7 +186,7 @@ export function Navbar() {
 
         {/* Desktop links */}
         <ul className="hidden lg:flex items-center gap-8">
-          {NAV_LINKS.map((link) => (
+          {links.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
@@ -223,7 +224,7 @@ export function Navbar() {
             <span>{CONTACT.phone[0]}</span>
           </a>
           <Link
-            href="#contact"
+            href={quoteLink}
             className="navbar-cta relative overflow-hidden inline-flex items-center justify-center px-5 py-2.5 text-[0.8125rem] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
             style={{
               background: "linear-gradient(135deg, #9e7a20 0%, #7a5e18 100%)",
@@ -289,11 +290,12 @@ export function Navbar() {
 
         <div className="flex flex-col px-6 py-8">
           <ul className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
                   className="block py-3 text-lg font-medium text-brand-charcoal border-b border-border"
+                  replace
                   onClick={(e) => handleNavClick(e, link.href)}
                 >
                   {link.label}
@@ -311,9 +313,10 @@ export function Navbar() {
               <span>{CONTACT.phone[0]}</span>
             </a>
             <Link
-              href="#contact"
+              href={quoteLink}
               className="inline-flex items-center justify-center rounded bg-brand-charcoal px-5 py-3 text-sm font-medium text-brand-warm"
-              onClick={(e) => handleNavClick(e, "#contact")}
+              replace
+              onClick={(e) => handleNavClick(e, quoteLink)}
             >
               Request Quote
             </Link>

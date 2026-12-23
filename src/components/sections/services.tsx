@@ -1,5 +1,6 @@
 "use client";
 
+import { surveyServices } from "@/lib/survey-services";
 import Image from "next/image";
 import Link from "next/link";
 import ArrowRight from "lucide-react/dist/esm/icons/arrow-right";
@@ -75,7 +76,7 @@ function ServiceCard({
   return (
     <Reveal direction="up" delay={delay} className="h-full">
       <Link
-        href="/services"
+        href={surveyServices.some(({ slug }) => slug === service.id) ? `/services/${service.id}` : "/services"}
         className="group flex h-full flex-col rounded-[8px] overflow-hidden border border-[#e8e5e0] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-accent/40 hover:shadow-[0_8px_28px_rgba(26,36,54,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
         aria-label={`${service.name} — view service details`}
       >

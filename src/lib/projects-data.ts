@@ -12,6 +12,8 @@
  *    are provided. Existing site images are reused for structure demonstration.
  */
 
+import type { SurveySlug } from "./survey-services";
+
 export type ProjectCategory =
   | "Industrial & Infrastructure"
   | "Mining & Mineral Surveys"
@@ -26,6 +28,7 @@ export interface ProjectEntry {
   id: string;
   title: string;
   category: ProjectCategory;
+  relatedServices?: SurveySlug[];
   client?: string;           // Only when confirmed
   location?: string;         // Only when confirmed
   year?: number;             // Only when confirmed
@@ -55,6 +58,7 @@ export interface GalleryImage {
 export const FEATURED_PROJECTS: ProjectEntry[] = [
   {
     id: "proj-highway-survey",
+    relatedServices: ["lidar-survey"],
     title: "Highway Corridor Mapping",
     category: "Road & Railway Surveys",
     description:
@@ -66,6 +70,7 @@ export const FEATURED_PROJECTS: ProjectEntry[] = [
   },
   {
     id: "proj-mining-vol",
+    relatedServices: ["drone-survey"],
     title: "Open-Cast Mining Volume Survey",
     category: "Mining & Mineral Surveys",
     description:
@@ -77,6 +82,7 @@ export const FEATURED_PROJECTS: ProjectEntry[] = [
   },
   {
     id: "proj-railway-corridor",
+    relatedServices: ["dgps-survey"],
     title: "Railway Corridor Alignment Survey",
     category: "Road & Railway Surveys",
     description:
@@ -99,6 +105,7 @@ export const FEATURED_PROJECTS: ProjectEntry[] = [
   },
   {
     id: "proj-transmission-line",
+    relatedServices: ["drone-survey", "dgps-survey", "lidar-survey"],
     title: "Power Transmission Line Survey",
     category: "Transmission Line Surveys",
     description:
@@ -140,6 +147,7 @@ export const ALL_PROJECTS: ProjectEntry[] = [
   },
   {
     id: "proj-construction-dgps",
+    relatedServices: ["dgps-survey"],
     title: "Construction Site DGPS Control Survey",
     category: "DGPS & Topographic Surveys",
     description:
